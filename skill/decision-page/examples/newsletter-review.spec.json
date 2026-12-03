@@ -1,0 +1,14 @@
+{
+  "id": "example-hiking-newsletter",
+  "page_title": "Hiking Club Newsletter",
+  "mode": "review",
+  "kicker": "Hiking club · spring newsletter",
+  "question": "Approve, change or reject each newsletter section",
+  "context": "Three draft sections for the spring issue. Approved ones go in as written; the rest get revised with your notes.",
+  "options": [
+    {"id": "trail", "title": "Trail of the month", "line": "A ridge loop with two creek crossings, 6 miles, best in early May when the wildflowers are out."},
+    {"id": "gear", "title": "Gear swap", "line": "The spring gear swap moves to the library's community room. Bring boots, poles and packs you've outgrown."},
+    {"id": "safety", "title": "Trail safety", "line": "A short reminder on spring mud, water levels at crossings, and telling someone your route."}
+  ],
+  "extras": [{"id": "talk", "label": "Let's talk about the whole issue"}]
+}

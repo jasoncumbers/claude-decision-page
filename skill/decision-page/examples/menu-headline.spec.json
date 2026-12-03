@@ -1,0 +1,30 @@
+{
+  "id": "example-bakery-menu-headline",
+  "page_title": "Winter Menu Headline",
+  "kicker": "Bakery website · top banner",
+  "question": "Which headline announces the winter menu?",
+  "context": "Three headlines for the same banner on a neighborhood bakery's site, shown as they would look. Nothing on this page goes live; the pick sets which one gets used.",
+  "options": [
+    {"id": "oven", "title": "Fresh from the oven at 7 AM",
+     "line": "Opens on the morning bake, the thing regulars already love.",
+     "images": [{"src": "menu-a.svg", "caption": "Banner with headline A"}]},
+    {"id": "here", "title": "Winter menu is here",
+     "line": "Short and direct. The subhead names three new items.",
+     "images": [{"src": "menu-b.svg", "caption": "Banner with headline B"}]},
+    {"id": "corner", "title": "New bakes. Same corner. Warmer days.",
+     "line": "Warm and local in tone. The longest of the three.",
+     "images": [{"src": "menu-c.svg", "caption": "Banner with headline C",
+                 "ring": {"x": 6, "y": 33, "w": 90, "h": 13, "label": "nearly fills the width on a phone"}}]}
+  ],
+  "against": {
+    "of": "here",
+    "reasons": [
+      "It's the plainest of the three and could sit on any bakery's site.",
+      "It says nothing about the shop itself; A and C both carry some personality.",
+      "\"Is here\" goes stale once the season is a few weeks old."
+    ]
+  },
+  "recommend": {"id": "here",
+                "why": "On a small banner, the clearest line usually wins, and the subhead already names the new items people will come in for."},
+  "extras": [{"id": "talk", "label": "None of these, let's talk"}]
+}

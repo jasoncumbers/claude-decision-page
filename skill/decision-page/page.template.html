@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__PAGE_TITLE__</title>
+<style>
+/* One question on top, the options side by side, the case against, the recommendation, the answer.
+   System fonts only: the page makes no network requests. Dark by default, light if the system asks for it. */
+:root{
+  --bg:#0d0e10; --panel:#16181c; --line:#2c2f36; --fg:#f2f3f5; --mute:#9aa0aa;
+  --accent:#8ab4f8; --pick:#ffffff; --ok:#81c995; --warn:#fdd663; --bad:#f28b82; --on-pick:#0d0e10;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark light;
+}
+@media (prefers-color-scheme:light){
+  :root{--bg:#f7f7f8; --panel:#ffffff; --line:#d9dbe0; --fg:#15171a; --mute:#5c6370;
+        --accent:#1a5fd0; --pick:#15171a; --ok:#1e7d45; --warn:#9a6700; --bad:#c5221f; --on-pick:#ffffff}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--font);padding:28px 16px 72px}
+main{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:32px}
+.kicker{font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 12px}
+h1{font-weight:700;font-size:clamp(26px,4vw,42px);line-height:1.12;margin:0;max-width:24ch}
+.context{color:var(--mute);margin:12px 0 0;max-width:64ch}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px;align-items:start}
+.opt{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.opt.rec{border-color:var(--accent)}
+.opt.picked{border-color:var(--pick);box-shadow:0 0 0 2px var(--pick)}
+.opt-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.letter{font-weight:700;font-size:17px;width:30px;height:30px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;flex:none}
+.opt h2{font-weight:600;font-size:19px;line-height:1.25;margin:0;min-width:0}
+.tag{font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border-radius:99px;border:1px solid}
+.tag.rec{color:var(--accent);border-color:var(--accent)}
+.tag.you{color:var(--on-pick);background:var(--pick);border-color:var(--pick)}
+.opt .line{margin:0}
+.pics{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.pic{flex:1 0 0;min-width:140px;margin:0}
+.box{position:relative}
+.pic img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#000;cursor:zoom-in}
+.pic figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.ring{position:absolute;border:3px solid var(--bad);border-radius:10px;pointer-events:none}
+.ring span{position:absolute;left:0;top:100%;margin-top:4px;background:var(--bad);color:#fff;font-weight:600;font-size:12px;line-height:1;padding:4px 7px;border-radius:6px;white-space:nowrap}
+.verdicts{display:flex;gap:6px;flex-wrap:wrap}
+.verdicts button{font:600 14px/1 var(--font);padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer;min-height:38px}
+.verdicts button.on[data-v=approve]{background:var(--ok);border-color:var(--ok);color:var(--on-pick)}
+.verdicts button.on[data-v=change]{background:var(--warn);border-color:var(--warn);color:#15171a}
+.verdicts button.on[data-v=reject]{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt input.itemnote{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:14px/1.4 var(--font)}
+.against{border-left:4px solid var(--bad);padding:2px 0 2px 18px}
+h3{font-weight:600;font-size:13px;line-height:1;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 12px}
+.against ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-width:72ch}
+.rec-box{border:2px solid var(--accent);border-radius:14px;padding:16px 18px}
+.rec-box p{margin:0;max-width:72ch}
+.rec-box b{font-size:19px}
+.answer{display:flex;flex-direction:column;gap:14px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+button.pick,button.act{font:600 16px/1.2 var(--font);padding:13px 18px;border-radius:12px;border:2px solid var(--pick);background:var(--pick);color:var(--on-pick);cursor:pointer;min-height:48px;text-align:left}
+button.pick.alt,button.act.alt{background:transparent;color:var(--fg);border-color:var(--line)}
+button.pick.on{background:var(--ok);border-color:var(--ok);color:var(--on-pick)}
+button.act:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,.pic img:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+textarea{width:100%;max-width:72ch;min-height:72px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:15px/1.4 var(--font);resize:vertical}
+textarea#summary{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:110px}
+label.note{font-size:14px;color:var(--mute)}
+.status{border-radius:10px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);max-width:72ch}
+.status.ready{border-color:var(--ok)}
+.sample{color:var(--mute);font-size:14px;margin:0}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;place-items:center;z-index:50;cursor:zoom-out;padding:16px}
+#zoom.open{display:grid}
+#zoom img{max-width:100%;max-height:100%;object-fit:contain}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker" id="kicker"></p>
+    <h1 id="q"></h1>
+    <p class="context" id="ctx"></p>
+  </header>
+  <section class="options" id="opts" aria-label="Options"></section>
+  <section class="against" id="against"></section>
+  <section class="rec-box" id="rec"></section>
+  <section class="answer" id="answer">
+    <h3>Your answer</h3>
+    <div class="btns" id="btns"></div>
+    <label class="note" for="note">Anything to add (optional). It goes with your answer.</label>
+    <textarea id="note" placeholder="Optional"></textarea>
+    <div class="status" id="status" role="status" aria-live="polite">Not answered yet.</div>
+    <div class="btns">
+      <button type="button" class="act" id="save" disabled>Save answer file</button>
+      <button type="button" class="act alt" id="copy" disabled>Copy answer</button>
+    </div>
+    <textarea id="summary" readonly hidden aria-label="Your answer, ready to paste"></textarea>
+    <p class="sample" id="sample" hidden></p>
+  </section>
+</main>
+<div id="zoom" role="dialog" aria-label="Picture, full size"><img alt=""></div>
+
+<script type="application/json" id="spec">__SPEC_JSON__</script>
+<script>
+(function(){
+var S = JSON.parse(document.getElementById("spec").textContent);
+var $ = function(id){return document.getElementById(id)};
+function el(tag, cls, text){var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e;}
+var REVIEW = S.mode === "review";
+var opts = S.options, byId = {};
+opts.forEach(function(o){byId[o.id]=o;});
+var STORE = "decision-page:" + S.id + ":" + S.spec_sha;
+
+$("kicker").textContent = S.kicker || (REVIEW ? "Your review" : "Your call");
+$("q").textContent = S.question;
+if(S.context) $("ctx").textContent = S.context; else $("ctx").hidden = true;
+
+// state: pick mode {pick, note}; review mode {items:{id:{verdict,note}}, extra, note}
+var st = {pick:null, items:{}, extra:null, note:""};
+try{ var saved = JSON.parse(localStorage.getItem(STORE)||"null"); if(saved) st = Object.assign(st, saved); }catch(e){}
+
+var cards = {};
+opts.forEach(function(o){
+  var isRec = !REVIEW && S.recommend && S.recommend.id===o.id;
+  var c = el("article","opt"+(isRec?" rec":""));
+  var h = el("div","opt-head");
+  h.appendChild(el("span","letter",o.letter));
+  h.appendChild(el("h2",null,o.title));
+  if(isRec) h.appendChild(el("span","tag rec","Recommended"));
+  var you = el("span","tag you","Your pick"); you.hidden = true; h.appendChild(you); c._you = you;
+  c.appendChild(h);
+  c.appendChild(el("p","line",o.line));
+  if(o.images && o.images.length){
+    var strip = el("div","pics");
+    o.images.forEach(function(im){
+      var f = el("figure","pic"), img = el("img"); img.src = im.src; img.alt = im.alt || im.caption || o.title; img.tabIndex = 0;
+      img.addEventListener("click",function(){zoom(im.src)});
+      img.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();zoom(im.src);}});
+      var bx = el("div","box"); bx.appendChild(img); f.appendChild(bx);
+      if(im.ring){var r=el("div","ring"); r.style.left=im.ring.x+"%"; r.style.top=im.ring.y+"%"; r.style.width=im.ring.w+"%"; r.style.height=im.ring.h+"%"; if(im.ring.label) r.appendChild(el("span",null,im.ring.label)); bx.appendChild(r);}
+      if(im.caption) f.appendChild(el("figcaption",null,im.caption));
+      strip.appendChild(f);
+    });
+    c.appendChild(strip);
+  }
+  if(REVIEW){
+    var vb = el("div","verdicts"); c._v = {};
+    [["approve","Approve"],["change","Needs changes"],["reject","Reject"]].forEach(function(p){
+      var b = el("button",null,p[1]); b.type="button"; b.dataset.v=p[0];
+      b.addEventListener("click",function(){ var cur=st.items[o.id]||{}; st.items[o.id]={verdict:(cur.verdict===p[0]?null:p[0]),note:cur.note||""}; changed(); });
+      vb.appendChild(b); c._v[p[0]]=b;
+    });
+    c.appendChild(vb);
+    var ni = el("input","itemnote"); ni.placeholder="What to change (optional)"; ni.setAttribute("aria-label","Note on "+o.title);
+    ni.value = (st.items[o.id]&&st.items[o.id].note)||"";
+    ni.addEventListener("input",function(){ var cur=st.items[o.id]||{verdict:null}; cur.note=ni.value; st.items[o.id]=cur; changed(); });
+    c.appendChild(ni);
+  }
+  cards[o.id]=c; $("opts").appendChild(c);
+});
+
+function zoom(src){var z=$("zoom"); z.firstElementChild.src=src; z.classList.add("open");}
+$("zoom").addEventListener("click",function(){this.classList.remove("open")});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")$("zoom").classList.remove("open")});
+
+// the case against comes first, before the recommendation
+var ag = $("against");
+if(S.against && S.against.reasons && S.against.reasons.length){
+  var of = byId[S.against.of];
+  ag.appendChild(el("h3",null,"The case against " + (of ? ("option "+of.letter+", "+of.title) : "the recommendation")));
+  var ol = el("ol"); S.against.reasons.forEach(function(r){ol.appendChild(el("li",null,r))}); ag.appendChild(ol);
+} else ag.hidden = true;
+
+var rb = $("rec");
+if(!REVIEW && S.recommend){
+  var ro = byId[S.recommend.id];
+  rb.appendChild(el("h3",null,"Recommendation"));
+  var p = el("p"); p.appendChild(el("b",null,"Option "+ro.letter+": "+ro.title+". ")); p.appendChild(document.createTextNode(S.recommend.why)); rb.appendChild(p);
+} else rb.hidden = true;
+
+if(S.sample_note){var sm=$("sample"); sm.textContent=S.sample_note; sm.hidden=false;}
+
+// answer buttons: one per option in pick mode, plus the extras (in review mode an extra is a toggle)
+var btnEls = {};
+var choices = (REVIEW ? [] : opts.map(function(o){return {id:o.id,label:"Pick "+o.letter+" · "+o.title,extra:false}}))
+  .concat((S.extras||[]).map(function(x){return {id:x.id,label:x.label,extra:true}}));
+choices.forEach(function(ch){
+  var b = el("button","pick"+(ch.extra?" alt":""),ch.label); b.type="button";
+  b.addEventListener("click",function(){
+    if(REVIEW) st.extra = (st.extra===ch.id ? null : ch.id);
+    else st.pick = (st.pick===ch.id ? null : ch.id);
+    changed();
+  });
+  btnEls[ch.id]=b; $("btns").appendChild(b);
+});
+if(!choices.length) $("btns").hidden = true;
+var noteBox = $("note"); noteBox.value = st.note||"";
+noteBox.addEventListener("input",function(){ st.note = noteBox.value; changed(); });
+
+function answered(){
+  if(!REVIEW) return !!st.pick;
+  return !!st.extra || opts.every(function(o){return st.items[o.id] && st.items[o.id].verdict});
+}
+function answer(){
+  var a = {format:S.format, page_id:S.id, spec_sha:S.spec_sha, mode:S.mode, question:S.question};
+  if(!REVIEW){
+    var o = byId[st.pick], x = (S.extras||[]).filter(function(e){return e.id===st.pick})[0];
+    a.pick = st.pick; a.pick_label = o ? (o.letter+" · "+o.title) : (x ? x.label : st.pick);
+  } else {
+    a.items = opts.filter(function(o){return st.items[o.id] && st.items[o.id].verdict}).map(function(o){
+      var it = st.items[o.id]; return {id:o.id, letter:o.letter, title:o.title, verdict:it.verdict, note:(it.note||"").trim()};
+    });
+    a.extra = st.extra || null;
+  }
+  a.note = (st.note||"").trim();
+  a.decided_at = new Date().toISOString();
+  return a;
+}
+function summary(a){
+  var L = ["Decision: "+S.question];
+  if(!REVIEW) L.push("Pick: "+a.pick_label);
+  else {
+    a.items.forEach(function(it){L.push(it.letter+" · "+it.title+": "+it.verdict+(it.note?" ("+it.note+")":""))});
+    if(a.extra) L.push("Also: "+(S.extras.filter(function(e){return e.id===a.extra})[0]||{}).label);
+  }
+  if(a.note) L.push("Note: "+a.note);
+  L.push("[decision-page] "+JSON.stringify(a));
+  return L.join("\n");
+}
+function changed(){
+  try{ localStorage.setItem(STORE, JSON.stringify({pick:st.pick,items:st.items,extra:st.extra,note:st.note})); }catch(e){}
+  paint();
+}
+function paint(){
+  Object.keys(cards).forEach(function(id){
+    var c = cards[id];
+    if(!REVIEW){ var on = st.pick===id; c.classList.toggle("picked",on); c._you.hidden=!on; }
+    else { var v = st.items[id] && st.items[id].verdict; Object.keys(c._v).forEach(function(k){c._v[k].classList.toggle("on",v===k)}); }
+  });
+  Object.keys(btnEls).forEach(function(id){btnEls[id].classList.toggle("on", REVIEW ? st.extra===id : st.pick===id)});
+  var ok = answered(), s = $("status"), sum = $("summary");
+  $("save").disabled = !ok; $("copy").disabled = !ok;
+  s.className = "status" + (ok ? " ready" : "");
+  if(!ok){
+    s.textContent = REVIEW ? "Give every item a verdict (or choose an option below them), then save or copy your answer."
+                           : "Not answered yet. Pick one above.";
+    sum.hidden = true; return;
+  }
+  s.textContent = "Ready. Press “Save answer file” and tell Claude you’re done, or press “Copy answer” and paste it in the chat.";
+  sum.value = summary(answer()); sum.hidden = false;
+}
+
+function filename(){ return S.id + ".decision.json"; }
+$("save").addEventListener("click", async function(){
+  var a = answer(), text = JSON.stringify(a, null, 2), s = $("status");
+  if(window.showSaveFilePicker){
+    try{
+      var h = await window.showSaveFilePicker({suggestedName:filename(), types:[{description:"Decision", accept:{"application/json":[".json"]}}]});
+      var w = await h.createWritable(); await w.write(text); await w.close();
+      s.textContent = "Saved as " + h.name + ". Tell Claude you’re done."; return;
+    }catch(e){ if(e && e.name==="AbortError") return; }
+  }
+  var url = URL.createObjectURL(new Blob([text], {type:"application/json"}));
+  var link = document.createElement("a"); link.href = url; link.download = filename();
+  document.body.appendChild(link); link.click(); link.remove(); setTimeout(function(){URL.revokeObjectURL(url)}, 4000);
+  s.textContent = "Downloaded " + filename() + " to your downloads folder. Tell Claude you’re done.";
+});
+$("copy").addEventListener("click", async function(){
+  var sum = $("summary"), s = $("status");
+  sum.value = summary(answer()); sum.hidden = false;
+  try{ await navigator.clipboard.writeText(sum.value); s.textContent = "Copied. Paste it in the chat with Claude."; return; }catch(e){}
+  sum.focus(); sum.select();
+  try{ if(document.execCommand("copy")){ s.textContent = "Copied. Paste it in the chat with Claude."; return; } }catch(e){}
+  s.textContent = "Your browser blocked copying. The answer is selected below: copy it yourself and paste it in the chat.";
+});
+paint();
+})();
+</script>
+</body>
+</html>
